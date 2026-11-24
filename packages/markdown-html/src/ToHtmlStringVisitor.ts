@@ -64,6 +64,7 @@ export class ToHtmlStringVisitor {
                 let attributes = `class="variable" name="${thing.name}"`;
                 if (thing.elementType) { attributes += ` elementType="${thing.elementType}"`; }
                 if (thing.identifiedBy) { attributes += ` identifiedBy="${thing.identifiedBy}"`; }
+                if (thing.path) { attributes += ` path="${escapeHtmlAttribute(thing.path)}"`; }
                 parameters.result += `<span ${attributes}>${escapeHtmlText(renderVariableValue(thing))}</span>`;
                 break;
             }
@@ -71,6 +72,7 @@ export class ToHtmlStringVisitor {
                 let attributes = `class="variable" name="${thing.name}" format="${escapeHtmlAttribute(thing.format)}"`;
                 if (thing.elementType) { attributes += ` elementType="${thing.elementType}"`; }
                 if (thing.identifiedBy) { attributes += ` identifiedBy="${thing.identifiedBy}"`; }
+                if (thing.path) { attributes += ` path="${escapeHtmlAttribute(thing.path)}"`; }
                 parameters.result += `<span ${attributes}>${escapeHtmlText(renderVariableValue(thing))}</span>`;
                 break;
             }
@@ -79,6 +81,7 @@ export class ToHtmlStringVisitor {
                 let attributes = `class="variable" name="${thing.name}" enumValues="${enumValues}"`;
                 if (thing.elementType) { attributes += ` elementType="${thing.elementType}"`; }
                 if (thing.identifiedBy) { attributes += ` identifiedBy="${thing.identifiedBy}"`; }
+                if (thing.path) { attributes += ` path="${escapeHtmlAttribute(thing.path)}"`; }
                 parameters.result += `<span ${attributes}>${escapeHtmlText(renderVariableValue(thing))}</span>`;
                 break;
             }
