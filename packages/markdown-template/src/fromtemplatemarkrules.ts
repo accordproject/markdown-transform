@@ -29,7 +29,7 @@ rules.EnumVariableDefinition = (visitor: any, thing: any, children: any, paramet
     resultSeq(parameters, result);
 };
 rules.FormulaDefinition = (visitor: any, thing: any, children: any, parameters: any, resultString: any, resultSeq: any) => {
-    const result = [resultString('{{%'), resultString(thing.code), resultString('%}}')];
+    const result = [resultString('{{%'), resultString(thing.code.contents), resultString('%}}')];
     resultSeq(parameters, result);
 };
 rules.ConditionalDefinition = (visitor: any, thing: any, children: any, parameters: any, resultString: any, resultSeq: any) => {
