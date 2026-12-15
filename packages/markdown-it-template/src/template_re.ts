@@ -26,7 +26,7 @@ const variable = '{{\\s*' + identifier + format + '\\s*}}';
 
 const open_block = '{{#\\s*' + identifier + name + attributes + '\\s*}}';
 const close_block = '{{/\\s*' + identifier + '\\s*}}';
-const formula = '{{%([^%]*)%}}';
+const formula = '{{%([\\s\\S]*?)%}}';
 
 export const VARIABLE_RE = new RegExp('^(?:' + variable + ')');
 export const OPEN_BLOCK_RE = new RegExp('^(?:' + open_block + ')');
