@@ -17,7 +17,7 @@
 import names from './names.json';
 
 const string = '"([^"]*)"';
-const identifier = '([a-zA-Z_][a-zA-Z0-9_]+)';
+const identifier = '([a-zA-Z_][a-zA-Z0-9_]*)';
 const name = '(?:\\s+([A-Za-z0-9_-]+))';
 const attributes = '(.*?)';
 

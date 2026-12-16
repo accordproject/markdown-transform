@@ -20,7 +20,7 @@ import MarkdownItTemplate = require('./index');
 const mdit = new MarkdownIt({ html: true }).use(MarkdownItTemplate);
 
 const tests = [
-    'inline1',
+    'inline1', 'variable1',
     'clause1', 'clause2', 'clause3', 'clause4', 'clause5', 'clause6',
     'notclause1', 'notclause2', 'notclause3', 'notclause4', 'notclause5',
     'autoclose1', 'autoclose2', 'autoclose3',
