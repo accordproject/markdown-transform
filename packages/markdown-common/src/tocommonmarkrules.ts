@@ -118,6 +118,26 @@ const linkCloseRule: MarkdownItRule = {
     close: true,
     skipEmpty: false,
 };
+/**
+ * Joins the text and text_special tokens of an image's alt text into text
+ * tokens. markdown-it does this for inline content, but not inside images.
+ * The tokens are copied, not changed.
+ */
+function joinText(tokens: any[]): any[] {
+    const result: any[] = [];
+    for (const token of tokens) {
+        const isText = token.type === 'text' || token.type === 'text_special';
+        const last = result[result.length - 1];
+        if (isText && last?.type === 'text') {
+            last.content += token.content;
+        } else if (isText) {
+            result.push(Object.assign(Object.create(Object.getPrototypeOf(token)), token, { type: 'text' }));
+        } else {
+            result.push(token);
+        }
+    }
+    return result;
+}
 const imageRule: MarkdownItRule = {
     tag: `${CommonMarkModel.NAMESPACE}.Image`,
     leaf: false,
@@ -126,7 +146,7 @@ const imageRule: MarkdownItRule = {
     enter: (node, token, callback) => {
         node.destination = getAttr(token.attrs, 'src', '');
         node.title = getAttr(token.attrs, 'title', '');
-        node.nodes = callback(token.children);
+        node.nodes = callback(joinText(token.children));
     },
     skipEmpty: false,
 };
