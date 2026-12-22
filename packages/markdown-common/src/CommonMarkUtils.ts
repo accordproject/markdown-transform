@@ -158,10 +158,11 @@ export function mkTableHeading(col: number): string {
  * Adding escapes for text nodes
  */
 export function escapeText(input: string): string {
-    return input.replace(/[*`&>]/g, '\\$&')
+    return input.replace(/[\\*`&>[\]]|<(?=[A-Za-z/!?])/g, '\\$&')
         .replace(/^(#+) /g, '\\$1 ')
         .replace(/^(\d+)\. /g, '$1\\. ')
         .replace(/^- /g, '\\- ')
+        .replace(/^([=-])(\1*[ \t]*)$/, '\\$1$2')
         .replace(/^_/g, '\\_');
 }
 
