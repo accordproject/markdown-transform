@@ -166,6 +166,30 @@ describe('html table deserialization', () => {
         expect(table.nodes[1].nodes).toHaveLength(1);
     });
 
+    describe('keeps the rows of every table section', () => {
+        const head = '<thead><tr><th>Item</th><th>Price</th></tr></thead>';
+        const headRow = '<tr><th>Item</th><th>Price</th></tr>';
+        const rent = '<tr><td>Rent</td><td>900</td></tr>';
+        const water = '<tr><td>Water</td><td>50</td></tr>';
+        const total = '<tfoot><tr><td>Total</td><td>950</td></tr></tfoot>';
+
+        it.each([
+            ['a tfoot', `${head}<tbody>${rent}${water}</tbody>${total}`],
+            ['a tfoot placed before the tbody', `${head}${total}<tbody>${rent}${water}</tbody>`],
+            ['a tfoot, with the header row in the tbody', `<tbody>${headRow}${rent}${water}</tbody>${total}`],
+            ['a second tbody, with the header row in the first', `<tbody>${headRow}${rent}</tbody><tbody>${water}</tbody>${total}`],
+        ])('%s', (_name, rows) => {
+            const ciceroMarkDom = htmlTransformer.toCiceroMark(`<table>${rows}</table>`);
+            expect(new CiceroMarkTransformer().toMarkdown(ciceroMarkDom).split('\n')).toEqual([
+                '| Item | Price |',
+                expect.stringMatching(/^\|-+\|-+\|$/),
+                '| Rent | 900 |',
+                '| Water | 50 |',
+                '| Total | 950 |',
+            ]);
+        });
+    });
+
     it('keeps tables without captions as a single table node', () => {
         const ciceroMarkDom = htmlTransformer.toCiceroMark(`
             <table>
