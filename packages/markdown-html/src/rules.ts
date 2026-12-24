@@ -433,7 +433,13 @@ function cleanTableNodes(nodes: any): any[] {
 const TABLE_RULE: Rule = {
     deserialize(el, next, ignoreSpace) {
         if (el.tagName && el.tagName.toLowerCase() === 'table') {
-            const children = next(el.childNodes, ignoreSpace);
+            // A <tfoot> may come before the <tbody> in the source, but it is always displayed last
+            const isFoot = (child: any) => child.tagName && child.tagName.toLowerCase() === 'tfoot';
+            const sections = Array.from(el.childNodes);
+            const children = next([
+                ...sections.filter((child) => !isFoot(child)),
+                ...sections.filter(isFoot),
+            ], ignoreSpace);
             let tableNodes = children.filter((node: any) =>
                 node.$class === `${CommonMarkModel.NAMESPACE}.TableHead` ||
                 node.$class === `${CommonMarkModel.NAMESPACE}.TableBody`
@@ -455,7 +461,7 @@ const TABLE_RULE: Rule = {
                         $class: `${CommonMarkModel.NAMESPACE}.TableBody`,
                         nodes: body.nodes.slice(1),
                     };
-                    tableNodes = [head, newBody];
+                    tableNodes = [head, newBody, ...tableNodes.filter((n: any) => n !== body)];
                 }
             }
 
@@ -489,7 +495,8 @@ const TABLE_RULE: Rule = {
                 nodes: nodes.filter((n: any) => n.$class === `${CommonMarkModel.NAMESPACE}.TableRow`),
             };
         }
-        if (el.tagName && el.tagName.toLowerCase() === 'tbody') {
+        // Markdown tables have no footer, so the rows of a <tfoot> are kept as body rows
+        if (el.tagName && ['tbody', 'tfoot'].includes(el.tagName.toLowerCase())) {
             const nodes = next(el.childNodes);
             return {
                 $class: `${CommonMarkModel.NAMESPACE}.TableBody`,
