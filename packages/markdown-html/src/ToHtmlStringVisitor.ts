@@ -64,14 +64,14 @@ export class ToHtmlStringVisitor {
                 let attributes = `class="variable" name="${thing.name}"`;
                 if (thing.elementType) { attributes += ` elementType="${thing.elementType}"`; }
                 if (thing.identifiedBy) { attributes += ` identifiedBy="${thing.identifiedBy}"`; }
-                parameters.result += `<span ${attributes}>${renderVariableValue(thing)}</span>`;
+                parameters.result += `<span ${attributes}>${escapeHtmlText(renderVariableValue(thing))}</span>`;
                 break;
             }
             case 'FormattedVariable': {
-                let attributes = `class="variable" name="${thing.name}" format="${thing.format}"`;
+                let attributes = `class="variable" name="${thing.name}" format="${escapeHtmlAttribute(thing.format)}"`;
                 if (thing.elementType) { attributes += ` elementType="${thing.elementType}"`; }
                 if (thing.identifiedBy) { attributes += ` identifiedBy="${thing.identifiedBy}"`; }
-                parameters.result += `<span ${attributes}>${renderVariableValue(thing)}</span>`;
+                parameters.result += `<span ${attributes}>${escapeHtmlText(renderVariableValue(thing))}</span>`;
                 break;
             }
             case 'EnumVariable': {
@@ -79,7 +79,7 @@ export class ToHtmlStringVisitor {
                 let attributes = `class="variable" name="${thing.name}" enumValues="${enumValues}"`;
                 if (thing.elementType) { attributes += ` elementType="${thing.elementType}"`; }
                 if (thing.identifiedBy) { attributes += ` identifiedBy="${thing.identifiedBy}"`; }
-                parameters.result += `<span ${attributes}>${renderVariableValue(thing)}</span>`;
+                parameters.result += `<span ${attributes}>${escapeHtmlText(renderVariableValue(thing))}</span>`;
                 break;
             }
             case 'Conditional':
@@ -92,7 +92,7 @@ export class ToHtmlStringVisitor {
                 let attributes = `class="formula" name="${thing.name}"`;
                 if (thing.code) { attributes += ` code="${encodeURIComponent(thing.code)}"`; }
                 if (thing.dependencies) { attributes += ` dependencies="${encodeURIComponent(JSON.stringify(thing.dependencies))}"`; }
-                parameters.result += `<span ${attributes}>${thing.value}</span>`;
+                parameters.result += `<span ${attributes}>${escapeHtmlText(thing.value)}</span>`;
                 break;
             }
             case 'CodeBlock': {
