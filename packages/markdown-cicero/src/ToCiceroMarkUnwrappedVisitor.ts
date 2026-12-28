@@ -56,7 +56,7 @@ export class ToCiceroMarkUnwrappedVisitor {
             case 'EnumVariable':
             case 'FormattedVariable': {
                 thing.$classDeclaration = parameters.modelManager.getType(`${CommonMarkModel.NAMESPACE}.Text`);
-                thing.text = decodeURIComponent(thing.value);
+                thing.text = thing.value;
 
                 delete thing.elementType;
                 delete thing.decorators;

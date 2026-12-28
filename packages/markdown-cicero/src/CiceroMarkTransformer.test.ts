@@ -127,3 +127,32 @@ describe('acceptance', () => {
         expect((() => ciceroMarkTransformer.getClauseText(json.nodes[1]))).toThrow('Cannot apply getClauseText to non-clause node');
     });
 });
+
+describe('percent signs in values', () => {
+    const CICEROMARK = 'org.accordproject.ciceromark@0.6.0';
+    const COMMONMARK = 'org.accordproject.commonmark@0.5.0';
+
+    const NODES: [string, object][] = [
+        ['Variable', {}],
+        ['FormattedVariable', { format: '0.0' }],
+        ['EnumVariable', { enumValues: [] }],
+        ['Formula', { dependencies: [], code: 'return data.rate' }],
+    ];
+
+    const getDocument = (type: string, extra: object, value: string) => ({
+        $class: `${COMMONMARK}.Document`,
+        xmlns: 'http://commonmark.org/xml/1.0',
+        nodes: [{
+            $class: `${COMMONMARK}.Paragraph`,
+            nodes: [{ $class: `${CICEROMARK}.${type}`, name: 'rate', value, ...extra }],
+        }],
+    });
+
+    describe.each(NODES)('%s', (type, extra) => {
+        it.each(['50% off', '100%', 'a%20b', '5%25'])('keeps %j in markdown', (value) => {
+            const json = getDocument(type, extra, value);
+            expect(ciceroMarkTransformer.toMarkdown(json)).toBe(value);
+            expect(ciceroMarkTransformer.toMarkdown(json, { removeFormatting: true })).toBe(value);
+        });
+    });
+});

@@ -53,7 +53,7 @@ export class ToCommonMarkVisitor {
             }
             case 'Formula': {
                 thing.$classDeclaration = parameters.modelManager.getType(`${CommonMarkModel.NAMESPACE}.Text`);
-                thing.text = decodeURIComponent(thing.value);
+                thing.text = thing.value;
 
                 delete thing.elementType;
                 delete thing.name;
