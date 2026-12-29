@@ -155,15 +155,35 @@ export function mkTableHeading(col: number): string {
 }
 
 /**
- * Adding escapes for text nodes
+ * Whether the next node starts a line of a paragraph or heading
  */
-export function escapeText(input: string): string {
-    return input.replace(/[\\*`&>[\]]|<(?=[A-Za-z/!?])/g, '\\$&')
+export function atLineStart(parameters: any): boolean {
+    const blocks: string[] = parameters.stack.blocks;
+    const parent = blocks[blocks.length - 1];
+    if (parent !== 'Paragraph' && parent !== 'Heading') {
+        return false;
+    }
+    const result: string = parameters.result;
+    const line = result.slice(result.lastIndexOf('\n') + 1);
+    return /^[> ]*$/.test(line);
+}
+
+/**
+ * Adding escapes for text nodes
+ *
+ * With plainText, only the escapes plain text output has always had are added.
+ */
+export function escapeText(input: string, options: { lineStart?: boolean; plainText?: boolean } = {}): string {
+    const special = options.plainText ? /[*`&>]/g : /[\\*`&>[\]]|<(?=[A-Za-z/!?])/g;
+    let output = input.replace(special, '\\$&')
         .replace(/^(#+) /g, '\\$1 ')
         .replace(/^(\d+)\. /g, '$1\\. ')
-        .replace(/^- /g, '\\- ')
-        .replace(/^([=-])(\1*[ \t]*)$/, '\\$1$2')
-        .replace(/^_/g, '\\_');
+        .replace(/^- /g, '\\- ');
+    if (options.lineStart && !options.plainText) {
+        // a line made only of - or = could be read as a setext underline
+        output = output.replace(/^([=-])(\1*[ \t]*)$/, '\\$1$2');
+    }
+    return output.replace(/^_/g, '\\_');
 }
 
 /**

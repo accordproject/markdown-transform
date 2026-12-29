@@ -105,6 +105,11 @@ describe('#acceptance', () => {
             expect(result).toBe(acceptancePlainText);
         });
 
+        it('commonmark -> plaintext leaves brackets unescaped', async () => {
+            const result = await transform('Signed by \\[Party A\\]', 'markdown', ['plaintext'], {}, {});
+            expect(result).toBe('Signed by [Party A]');
+        });
+
         it('commonmark -> ciceromark', async () => {
             const result = await transform(acceptanceCommonMark, 'commonmark', ['ciceromark'], {}, {});
             expect(result).toEqual(acceptanceCommonMark);

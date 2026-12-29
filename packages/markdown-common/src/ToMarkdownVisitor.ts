@@ -27,7 +27,7 @@ import fromcommonmarkrules from './fromcommonmarkrules';
  * The resulting AST *should* be equivalent however.
  */
 export class ToMarkdownVisitor extends FromCommonMarkVisitor {
-    constructor() {
+    constructor(options?: { plainText?: boolean }) {
         const resultString = (result: string) => result;
         const resultSeq = (parameters: any, result: any[]) => {
             result.forEach((next) => {
@@ -36,7 +36,7 @@ export class ToMarkdownVisitor extends FromCommonMarkVisitor {
         };
         const setFirst = (thingType: string) => thingType === 'Item';
         const rules = fromcommonmarkrules;
-        super({}, resultString, resultSeq, rules, setFirst);
+        super(options || {}, resultString, resultSeq, rules, setFirst);
     }
 
     /**

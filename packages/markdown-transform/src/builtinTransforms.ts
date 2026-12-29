@@ -90,7 +90,7 @@ const transformationGraph: TransformationGraph = {
         },
         plaintext: (input: any) => {
             const t = new CommonMarkTransformer();
-            return t.toMarkdown(t.removeFormatting(input));
+            return t.toMarkdown(t.removeFormatting(input), { plainText: true });
         },
     },
     ciceromark: {
