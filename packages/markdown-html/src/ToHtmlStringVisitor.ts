@@ -28,6 +28,35 @@ function renderVariableValue(thing: any): string {
 }
 
 /**
+ * Returns the plain text of a list of inline nodes, as it appears in the rendered HTML.
+ */
+function plainText(nodes: any[] | undefined): string {
+    if (!nodes) {
+        return '';
+    }
+    return nodes.map((node: any) => {
+        switch (node.getType ? node.getType() : node.$class.split('.').pop()) {
+            case 'Text':
+            case 'Code':
+            case 'HtmlInline':
+                return node.text;
+            case 'Variable':
+            case 'FormattedVariable':
+            case 'EnumVariable':
+                return renderVariableValue(node);
+            case 'Formula':
+                return node.value === undefined || node.value === null ? '' : String(node.value);
+            case 'Softbreak':
+                return '\n';
+            case 'Linebreak':
+                return '';
+            default:
+                return plainText(node.nodes);
+        }
+    }).join('');
+}
+
+/**
  * Converts a commonmark model instance to an html string.
  */
 export class ToHtmlStringVisitor {
@@ -135,7 +164,7 @@ export class ToHtmlStringVisitor {
                 parameters.result += `<a href="${thing.destination}" title=${thing.title}>${ToHtmlStringVisitor.visitChildren(this, thing)}</a>`;
                 break;
             case 'Image':
-                parameters.result += `<img src="${thing.destination}" title="${thing.title}"/>`;
+                parameters.result += `<img src="${thing.destination}" alt="${plainText(thing.nodes)}" title="${thing.title}"/>`;
                 break;
             case 'Paragraph':
                 parameters.result += `<p>${ToHtmlStringVisitor.visitChildren(this, thing)}</p>\n`;

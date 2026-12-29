@@ -276,3 +276,32 @@ describe('renderVariableValue - relationship variables', () => {
         expect(html).not.toContain('resource:');
     });
 });
+
+describe('image descriptions in html', () => {
+    const text = (value: string) => ({ '$class': 'org.accordproject.commonmark@0.5.0.Text', text: value });
+    const body = (node: any): string => htmlTransformer.toHtml({
+        '$class': 'org.accordproject.commonmark@0.5.0.Document',
+        'xmlns': 'http://commonmark.org/xml/1.0',
+        'nodes': [{ '$class': 'org.accordproject.commonmark@0.5.0.Paragraph', 'nodes': [node] }],
+    }).split('<div class="document">\n')[1].split('</div>\n</body>')[0];
+
+    it('writes the image description as the alt attribute', () => {
+        expect(body({ '$class': 'org.accordproject.commonmark@0.5.0.Image', 'destination': 'logo.png', 'title': '', 'nodes': [text('Client Logo')] }))
+            .toBe('<p><img src="logo.png" alt="Client Logo" title=""/></p>\n');
+    });
+
+    it('joins formatted nodes of the description in the alt attribute', () => {
+        expect(body({ '$class': 'org.accordproject.commonmark@0.5.0.Image', 'destination': 'logo.png', 'title': 'Logo', 'nodes': [text('Client '), { '$class': 'org.accordproject.commonmark@0.5.0.Emph', 'nodes': [text('Logo')] }] }))
+            .toBe('<p><img src="logo.png" alt="Client Logo" title="Logo"/></p>\n');
+    });
+
+    it('writes an empty alt attribute when the image has no description', () => {
+        expect(body({ '$class': 'org.accordproject.commonmark@0.5.0.Image', 'destination': 'logo.png', 'title': '', 'nodes': [] }))
+            .toBe('<p><img src="logo.png" alt="" title=""/></p>\n');
+    });
+
+    it('writes the alt attribute when converting markdown', () => {
+        const html = htmlTransformer.toHtml(ciceroTransformer.fromMarkdown('![Client Logo](logo.png)'));
+        expect(html).toContain('<img src="logo.png" alt="Client Logo" title=""/>');
+    });
+});

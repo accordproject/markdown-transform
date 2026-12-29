@@ -1985,7 +1985,7 @@ exports[`markdown <-> html converts table_complex.md to html 2`] = `
 <tbody>
 <tr>
 <td><code>code block</code></td>
-<td><img src="https://docs.accordproject.org/docs/assets/020/template.png" title="AP triangle"/></td>
+<td><img src="https://docs.accordproject.org/docs/assets/020/template.png" alt="" title="AP triangle"/></td>
 </tr>
 <tr>
 <td>Paragraph</td>
