@@ -276,3 +276,59 @@ describe('renderVariableValue - relationship variables', () => {
         expect(html).not.toContain('resource:');
     });
 });
+
+describe('conditionals and optionals in html', () => {
+    const text = (value: string) => ({ '$class': 'org.accordproject.commonmark@0.5.0.Text', text: value });
+    const variable = (name: string, value: string) => ({ '$class': 'org.accordproject.ciceromark@0.6.0.Variable', name, value });
+    const doc = (node: any) => ({
+        '$class': 'org.accordproject.commonmark@0.5.0.Document',
+        'xmlns': 'http://commonmark.org/xml/1.0',
+        'nodes': [{ '$class': 'org.accordproject.commonmark@0.5.0.Paragraph', 'nodes': [node] }],
+    });
+    const body = (node: any): string => htmlTransformer.toHtml(doc(node)).split('<div class="document">\n')[1].split('</div>\n</body>')[0];
+
+    it('writes every node of a conditional, including variables', () => {
+        const nodes = [text('Discount of '), variable('pct', '10'), text(' applies.')];
+        expect(body({
+            '$class': 'org.accordproject.ciceromark@0.6.0.Conditional',
+            'name': 'vip', 'isTrue': true, 'whenTrue': nodes, 'whenFalse': [], 'nodes': nodes,
+        })).toBe('<p><span class="conditional" name="vip" whenTrue="Discount of 10 applies." whenFalse="">Discount of <span class="variable" name="pct">10</span> applies.</span></p>\n');
+    });
+
+    it('writes formatted content of a conditional instead of undefined', () => {
+        const nodes = [{ '$class': 'org.accordproject.commonmark@0.5.0.Strong', 'nodes': [text('Bold')] }, text(' discount.')];
+        expect(body({
+            '$class': 'org.accordproject.ciceromark@0.6.0.Conditional',
+            'name': 'vip', 'isTrue': true, 'whenTrue': nodes, 'whenFalse': [], 'nodes': nodes,
+        })).toBe('<p><span class="conditional" name="vip" whenTrue="Bold discount." whenFalse=""><strong>Bold</strong> discount.</span></p>\n');
+    });
+
+    it('writes the full text of the else branch in whenFalse', () => {
+        const whenFalse = [text('No discount of '), variable('pct', '10'), text('.')];
+        const nodes = [text('Discount.')];
+        expect(body({
+            '$class': 'org.accordproject.ciceromark@0.6.0.Conditional',
+            'name': 'vip', 'isTrue': false, 'whenTrue': nodes, 'whenFalse': whenFalse, 'nodes': whenFalse,
+        })).toBe('<p><span class="conditional" name="vip" whenTrue="Discount." whenFalse="No discount of 10.">No discount of <span class="variable" name="pct">10</span>.</span></p>\n');
+    });
+
+    it('writes every node of an optional, including variables', () => {
+        const nodes = [text('Note: '), variable('note', 'hi'), text(' (end)')];
+        expect(body({
+            '$class': 'org.accordproject.ciceromark@0.6.0.Optional',
+            'name': 'note', 'hasSome': true, 'whenSome': nodes, 'whenNone': [], 'nodes': nodes,
+        })).toBe('<p><span class="optional" name="note" whenSome="Note: hi (end)" whenNone="">Note: <span class="variable" name="note">hi</span> (end)</span></p>\n');
+    });
+
+    it('roundtrips a conditional with several nodes back to CiceroMark', () => {
+        const nodes = [text('Discount of '), variable('pct', '10'), text(' applies.')];
+        const json = doc({
+            '$class': 'org.accordproject.ciceromark@0.6.0.Conditional',
+            'name': 'vip', 'isTrue': true, 'whenTrue': nodes, 'whenFalse': [], 'nodes': nodes,
+        });
+        const back = htmlTransformer.toCiceroMark(htmlTransformer.toHtml(json));
+        const conditional = back.nodes[0].nodes[0];
+        expect(conditional.isTrue).toBe(true);
+        expect(conditional.nodes.map((n: any) => n.text).join('')).toBe('Discount of 10 applies.');
+    });
+});

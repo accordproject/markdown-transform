@@ -28,6 +28,35 @@ function renderVariableValue(thing: any): string {
 }
 
 /**
+ * Returns the plain text of a list of inline nodes, as it appears in the rendered HTML.
+ */
+function plainText(nodes: any[] | undefined): string {
+    if (!nodes) {
+        return '';
+    }
+    return nodes.map((node: any) => {
+        switch (node.getType ? node.getType() : node.$class.split('.').pop()) {
+            case 'Text':
+            case 'Code':
+            case 'HtmlInline':
+                return node.text;
+            case 'Variable':
+            case 'FormattedVariable':
+            case 'EnumVariable':
+                return renderVariableValue(node);
+            case 'Formula':
+                return node.value === undefined || node.value === null ? '' : String(node.value);
+            case 'Softbreak':
+                return '\n';
+            case 'Linebreak':
+                return '';
+            default:
+                return plainText(node.nodes);
+        }
+    }).join('');
+}
+
+/**
  * Converts a commonmark model instance to an html string.
  */
 export class ToHtmlStringVisitor {
@@ -81,10 +110,10 @@ export class ToHtmlStringVisitor {
                 break;
             }
             case 'Conditional':
-                parameters.result += `<span class="conditional" name="${thing.name}" whenTrue="${thing.whenTrue[0] ? thing.whenTrue[0].text : ''}" whenFalse="${thing.whenFalse[0] ? thing.whenFalse[0].text : ''}">${thing.nodes[0] ? thing.nodes[0].text : ''}</span>`;
+                parameters.result += `<span class="conditional" name="${thing.name}" whenTrue="${plainText(thing.whenTrue)}" whenFalse="${plainText(thing.whenFalse)}">${ToHtmlStringVisitor.visitChildren(this, thing)}</span>`;
                 break;
             case 'Optional':
-                parameters.result += `<span class="optional" name="${thing.name}" whenSome="${thing.whenSome[0] ? thing.whenSome[0].text : ''}" whenNone="${thing.whenNone[0] ? thing.whenNone[0].text : ''}">${thing.nodes[0] ? thing.nodes[0].text : ''}</span>`;
+                parameters.result += `<span class="optional" name="${thing.name}" whenSome="${plainText(thing.whenSome)}" whenNone="${plainText(thing.whenNone)}">${ToHtmlStringVisitor.visitChildren(this, thing)}</span>`;
                 break;
             case 'Formula': {
                 let attributes = `class="formula" name="${thing.name}"`;
