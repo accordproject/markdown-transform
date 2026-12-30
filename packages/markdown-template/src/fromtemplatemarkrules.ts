@@ -67,7 +67,7 @@ rules.WithDefinition = (visitor: any, thing: any, children: any, parameters: any
     resultSeq(parameters, result);
 };
 rules.JoinDefinition = (visitor: any, thing: any, children: any, parameters: any, resultString: any, resultSeq: any) => {
-    const sepAttr = thing.separator ? ' separator="' + thing.separator + '"' : '';
+    const sepAttr = thing.separator !== undefined && thing.separator !== null ? ' separator="' + thing.separator + '"' : '';
     const localeAttr = thing.locale ? ' locale="' + thing.locale + '"' : '';
     const typeAttr = thing.type ? ' type="' + thing.type + '"' : '';
     const styleAttr = thing.style ? ' style="' + thing.style + '"' : '';

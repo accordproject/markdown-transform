@@ -37,7 +37,7 @@ export const FORMULA_RE = new RegExp('^(?:' + formula + ')');
  * Parses an argument string into an object
  */
 function parseArguments(input: string): [string, string][] {
-    const regex = /(\w+)\s*=\s*"([^"]+)"/g;
+    const regex = /(\w+)\s*=\s*"([^"]*)"/g;
     let match;
     const result: [string, string][] = [];
     while ((match = regex.exec(input))) {

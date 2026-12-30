@@ -177,4 +177,17 @@ describe('#TemplateMarkTransformer', () => {
             });
         });
     });
+    it('should preserve empty separator="" on #join round-trip', () => {
+        const modelManager = new ModelManager();
+        modelManager.addCTOModel(MODEL, 'test.cto');
+        const transformer = new TemplateMarkTransformer();
+        const dom = transformer.fromMarkdownTemplate(
+            { content: '{{#join items separator=""}}{{this}}{{/join}}' },
+            modelManager,
+            'contract'
+        );
+        expect(dom.nodes[0].nodes[0].nodes[0].separator).toBe('');
+        const markdown = transformer.toMarkdownTemplate(dom);
+        expect(markdown).toBe('{{#join items separator=""}}{{this}}{{/join}}');
+    });
 });
