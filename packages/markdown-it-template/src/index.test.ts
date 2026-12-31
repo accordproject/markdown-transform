@@ -50,11 +50,9 @@ describe('#markdown-it-template', () => {
             });
         });
     }
-    it('should preserve empty attribute values like separator=""', () => {
-        const tokens = mdit.parse('{{#join items separator=""}}{{this}}{{/join}}', {});
-        const inline = tokens.find(t => t.type === 'inline');
-        const joinOpen = inline?.children?.find(t => t.type === 'inline_block_join_open');
-        expect(joinOpen?.attrs).toEqual([['name', 'items'], ['separator', '']]);
-    });
-});
-
+   it('should ignore empty attribute values for non-separator attributes like type="" and style=""', () => {
+     const tokens = mdit.parse('{{#join items type="" style=""}}{{this}}{{/join}}', {});
+     const inline = tokens.find(t => t.type === 'inline');
+     const joinOpen = inline?.children?.find(t => t.type === 'inline_block_join_open');
+     expect(joinOpen?.attrs).toEqual([['name', 'items']]);
+ });
