@@ -40,15 +40,15 @@ function parseArguments(input: string): [string, string][] {
     const regex = /(\w+)\s*=\s*"([^"]*)"/g;
     let match;
     const result: [string, string][] = [];
-     while ((match = regex.exec(input))) {
-     const argName = match[1];
-     const argValue = match[2];
-     if (argValue === '' && argName !== 'separator') {
-         continue;
-     }
-     result.push([argName, argValue]);
- }
-     return result;
+    while ((match = regex.exec(input))) {
+        const argName = match[1];
+        const argValue = match[2];
+        if (argValue === '' && argName !== 'separator') {
+            continue;
+        }
+        result.push([argName, argValue]);
+    }
+    return result;
 }
 
 /**
