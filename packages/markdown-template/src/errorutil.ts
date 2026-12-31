@@ -13,21 +13,16 @@
  */
 
 import { TemplateException } from './templateexception';
+import { getPosition } from './position';
 
 /**
  * Throw a template exception for the element
  */
 export function _throwTemplateExceptionForElement(message: string, element: any): never {
     const fileName = 'text/grammar.tem.md';
-    const column = -1;
-    const line = -1;
-
-    const token = element && element.value ? element.value : ' ';
-    const endColumn = column + token.length;
-
-    const fileLocation = {
-        start: { line, column },
-        end: { line, endColumn },
+    const fileLocation = getPosition(element) ?? {
+        start: { line: -1, column: -1 },
+        end: { line: -1, column: -1 },
     };
 
     throw new TemplateException(message, fileLocation, fileName, undefined, 'markdown-template');

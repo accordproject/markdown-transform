@@ -14,6 +14,7 @@
 
 import { CommonMarkUtils, TemplateMarkModel } from '@accordproject/markdown-common';
 import { formulaName } from './util';
+import { setPosition } from './position';
 
 const { getAttr } = CommonMarkUtils;
 
@@ -265,5 +266,16 @@ rules.blocks.block_ulist_open = ulistOpenRule;
 rules.blocks.block_ulist_close = ulistCloseRule;
 rules.blocks.block_olist_open = olistOpenRule;
 rules.blocks.block_olist_close = olistCloseRule;
+
+// Every rule that creates a node also keeps the position of its tag
+[...Object.values<any>(rules.inlines), ...Object.values<any>(rules.blocks)]
+    .filter((rule) => rule.leaf || rule.open)
+    .forEach((rule) => {
+        const { enter } = rule;
+        rule.enter = (node: any, token: any) => {
+            enter(node, token);
+            setPosition(node, token.position);
+        };
+    });
 
 export default rules;

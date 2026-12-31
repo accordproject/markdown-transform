@@ -55,5 +55,15 @@ Inline constructs:
 | `{{#with NAME}}…{{/with}}`            | `WithDefinition`               |
 | `{{#join NAME ...}}…{{/join}}`        | `JoinDefinition`               |
 
+## Source positions
+
+The token of each variable, formula and opening tag has a `position`, with the line and column (from 1) where the tag starts and ends in the source:
+
+```ts
+{ start: { line: 3, column: 7 }, end: { line: 3, column: 20 } }
+```
+
+The property is not enumerable, so it does not appear in the serialized tokens. A tag in the alt text of an image gets the position of the whole block.
+
 ## License <a name="license"></a>
 Accord Project source code files are made available under the Apache License, Version 2.0 (Apache-2.0), located in the LICENSE file. Accord Project documentation files are made available under the Creative Commons Attribution 4.0 International License (CC-BY-4.0), available at http://creativecommons.org/licenses/by/4.0/.

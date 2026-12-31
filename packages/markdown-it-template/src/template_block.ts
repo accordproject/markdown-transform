@@ -13,6 +13,7 @@
  */
 
 import { matchOpenBlock, matchCloseBlock } from './template_re';
+import { setBlockPosition } from './template_position';
 
 export function template_block(state: any, startLine: number, endLine: number, silent: boolean): boolean {
     let match;
@@ -38,6 +39,8 @@ export function template_block(state: any, startLine: number, endLine: number, s
 
     const block_open = match.tag;
     const attrs = match.attrs;
+    const open_start = start;
+    const open_end = start + match.matched[0].length;
     const block_name = block_open;
     const markup = '';
 
@@ -96,6 +99,7 @@ export function template_block(state: any, startLine: number, endLine: number, s
     token.map = [startLine, nextLine];
 
     token.attrs = attrs;
+    setBlockPosition(token, state.src, startLine, open_start, open_end);
 
     state.md.block.tokenize(state, startLine + 1, nextLine);
 

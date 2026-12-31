@@ -16,6 +16,7 @@ import { template_inline } from './template_inline';
 import { template_inline_render } from './template_inline_render';
 import { template_block } from './template_block';
 import { template_block_render } from './template_block_render';
+import { template_position } from './template_position';
 
 /**
  * Get an attribute value
@@ -77,6 +78,8 @@ function template_plugin(md: any): void {
     md.renderer.rules['block_ulist_close'] = template_block_render('ulist');
     md.renderer.rules['block_olist_open'] = template_block_render('olist');
     md.renderer.rules['block_olist_close'] = template_block_render('olist');
+
+    md.core.ruler.after('inline', 'template_position', template_position);
 }
 
 export = template_plugin;
