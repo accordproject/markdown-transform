@@ -166,7 +166,7 @@ export class TypeVisitor {
                     if (!currentModel) {
                         _throwTemplateExceptionForElement('Unknown property: ' + thing.name, thing);
                     }
-                    const property = currentModel.getOwnProperty(thing.name);
+                    const property = currentModel.getProperty(thing.name);
                     if (!property) {
                         _throwTemplateExceptionForElement('Unknown property: ' + thing.name, thing);
                     }
@@ -192,7 +192,7 @@ export class TypeVisitor {
                 break;
             }
             case 'WithDefinition': {
-                const property = currentModel.getOwnProperty(thing.name);
+                const property = currentModel.getProperty(thing.name);
                 let nextModel;
                 if (!property) {
                     _throwTemplateExceptionForElement('Unknown property: ' + thing.name, thing);
@@ -216,7 +216,7 @@ export class TypeVisitor {
             case 'ForeachDefinition':
             case 'JoinDefinition':
             case 'ListBlockDefinition': {
-                const property = currentModel.getOwnProperty(thing.name);
+                const property = currentModel.getProperty(thing.name);
                 let nextModel;
                 if (!property) {
                     _throwTemplateExceptionForElement('Unknown property: ' + thing.name, thing);
@@ -241,7 +241,7 @@ export class TypeVisitor {
                 break;
             }
             case 'ConditionalDefinition': {
-                const property = currentModel.getOwnProperty(thing.name);
+                const property = currentModel.getProperty(thing.name);
                 if (thing.name !== 'if' && !property) {
                     _throwTemplateExceptionForElement('Unknown property: ' + thing.name, thing);
                 }
@@ -265,7 +265,7 @@ export class TypeVisitor {
                 break;
             }
             case 'OptionalDefinition': {
-                const property = currentModel.getOwnProperty(thing.name);
+                const property = currentModel.getProperty(thing.name);
                 if (!property) {
                     _throwTemplateExceptionForElement('Unknown property: ' + thing.name, thing);
                 }
