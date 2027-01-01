@@ -276,3 +276,74 @@ describe('renderVariableValue - relationship variables', () => {
         expect(html).not.toContain('resource:');
     });
 });
+
+describe('html escaping', () => {
+    const body = (markdown: string): string => {
+        const html = htmlTransformer.toHtml(ciceroTransformer.fromMarkdown(markdown));
+        return html.split('<div class="document">\n')[1].split('</div>\n</body>')[0];
+    };
+
+    it.each([
+        ['escaped markup in text', 'a &lt;b&gt; &amp; c', '<p>a &lt;b&gt; &amp; c</p>\n'],
+        ['markup in inline code', 'Use `<b>` and `a && b`.', '<p>Use <code>&lt;b&gt;</code> and <code>a &amp;&amp; b</code>.</p>\n'],
+        ['markup in a code block', '```\n<script>alert(1)</script>\n```', '<pre class="code_block"><code>&lt;script&gt;alert(1)&lt;/script&gt;\n</code></pre>\n'],
+        ['quotes in a link title', '[a](http://x.com/?q=1&r=2 "say \\"hi\\" <now>")', '<p><a href="http://x.com/?q=1&amp;r=2" title="say &quot;hi&quot; &lt;now&gt;">a</a></p>\n'],
+        ['quotes in an image title', '![a](a.png "say \\"hi\\"")', '<p><img src="a.png" title="say &quot;hi&quot;"/></p>\n'],
+    ])('escapes %s', (_, markdown, expected) => {
+        expect(body(markdown)).toBe(expected);
+    });
+
+    it.each([
+        ['escaped markup in text', 'a &lt;b&gt; &amp; c'],
+        ['markup in inline code', 'Use `<b>` and `a && b`.'],
+        ['markup in a code block', '```\n<script>alert(1)</script>\n```'],
+        ['quotes in a link title', '[a](http://x.com/?q=1&r=2 "say \\"hi\\" <now>")'],
+    ])('roundtrips %s back to CiceroMark', (_, markdown) => {
+        const json = ciceroTransformer.fromMarkdown(markdown);
+        expect(htmlTransformer.toCiceroMark(htmlTransformer.toHtml(json))).toEqual(json);
+    });
+
+    it('keeps raw inline html as html', () => {
+        expect(body('a <b>bold</b> c')).toBe('<p>a <span class="html_inline"><b></span>bold<span class="html_inline"></b></span> c</p>\n');
+    });
+
+    it('escapes markup in variable and formula values', () => {
+        const ciceroMarkJson = {
+            '$class': 'org.accordproject.commonmark@0.5.0.Document',
+            'xmlns': 'http://commonmark.org/xml/1.0',
+            'nodes': [{
+                '$class': 'org.accordproject.commonmark@0.5.0.Paragraph',
+                'nodes': [{
+                    '$class': 'org.accordproject.ciceromark@0.6.0.Variable',
+                    'value': '<b>x</b>',
+                    'name': 'buyer',
+                    'elementType': 'String',
+                }, {
+                    '$class': 'org.accordproject.ciceromark@0.6.0.FormattedVariable',
+                    'value': 'a & b',
+                    'name': 'amount',
+                    'elementType': 'Double',
+                    'format': '0.00"x',
+                }, {
+                    '$class': 'org.accordproject.ciceromark@0.6.0.EnumVariable',
+                    'value': '<i>gold</i>',
+                    'name': 'tier',
+                    'elementType': 'String',
+                    'enumValues': ['gold'],
+                }, {
+                    '$class': 'org.accordproject.ciceromark@0.6.0.Formula',
+                    'name': 'total',
+                    'value': '<script>1</script>',
+                }],
+            }],
+        };
+        const html = htmlTransformer.toHtml(ciceroMarkJson);
+        expect(html).toContain('>&lt;b&gt;x&lt;/b&gt;<');
+        expect(html).toContain('>a &amp; b<');
+        expect(html).toContain('format="0.00&quot;x"');
+        expect(html).toContain('>&lt;i&gt;gold&lt;/i&gt;<');
+        expect(html).toContain('>&lt;script&gt;1&lt;/script&gt;<');
+        expect(html).not.toContain('<b>x</b>');
+        expect(htmlTransformer.toCiceroMark(html)).toEqual(ciceroMarkJson);
+    });
+});
