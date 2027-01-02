@@ -1,0 +1,228 @@
+[
+    {
+        "type": "paragraph_open",
+        "tag": "p",
+        "attrs": null,
+        "map": [
+            0,
+            1
+        ],
+        "nesting": 1,
+        "level": 0,
+        "children": null,
+        "content": "",
+        "markup": "",
+        "info": "",
+        "meta": null,
+        "block": true,
+        "hidden": false
+    },
+    {
+        "type": "inline",
+        "tag": "",
+        "attrs": null,
+        "map": [
+            0,
+            1
+        ],
+        "nesting": 0,
+        "level": 1,
+        "children": [
+            {
+                "type": "text",
+                "tag": "",
+                "attrs": null,
+                "map": null,
+                "nesting": 0,
+                "level": 0,
+                "children": null,
+                "content": "The point is at (",
+                "markup": "",
+                "info": "",
+                "meta": null,
+                "block": false,
+                "hidden": false
+            },
+            {
+                "type": "variable",
+                "tag": "variable",
+                "attrs": [
+                    [
+                        "name",
+                        "x"
+                    ]
+                ],
+                "map": null,
+                "nesting": 0,
+                "level": 0,
+                "children": null,
+                "content": "{{x}}",
+                "markup": "",
+                "info": "",
+                "meta": null,
+                "block": false,
+                "hidden": false
+            },
+            {
+                "type": "text",
+                "tag": "",
+                "attrs": null,
+                "map": null,
+                "nesting": 0,
+                "level": 0,
+                "children": null,
+                "content": ", ",
+                "markup": "",
+                "info": "",
+                "meta": null,
+                "block": false,
+                "hidden": false
+            },
+            {
+                "type": "variable",
+                "tag": "variable",
+                "attrs": [
+                    [
+                        "name",
+                        "y"
+                    ]
+                ],
+                "map": null,
+                "nesting": 0,
+                "level": 0,
+                "children": null,
+                "content": "{{y}}",
+                "markup": "",
+                "info": "",
+                "meta": null,
+                "block": false,
+                "hidden": false
+            },
+            {
+                "type": "text",
+                "tag": "",
+                "attrs": null,
+                "map": null,
+                "nesting": 0,
+                "level": 0,
+                "children": null,
+                "content": ") with a weight of ",
+                "markup": "",
+                "info": "",
+                "meta": null,
+                "block": false,
+                "hidden": false
+            },
+            {
+                "type": "variable",
+                "tag": "variable",
+                "attrs": [
+                    [
+                        "name",
+                        "w"
+                    ],
+                    [
+                        "format",
+                        "0.00"
+                    ]
+                ],
+                "map": null,
+                "nesting": 0,
+                "level": 0,
+                "children": null,
+                "content": "{{w as \"0.00\"}}",
+                "markup": "",
+                "info": "",
+                "meta": null,
+                "block": false,
+                "hidden": false
+            },
+            {
+                "type": "inline_block_if_open",
+                "tag": "span",
+                "attrs": [
+                    [
+                        "name",
+                        "v"
+                    ]
+                ],
+                "map": null,
+                "nesting": 1,
+                "level": 0,
+                "children": null,
+                "content": "{{#if v}}",
+                "markup": "",
+                "info": "",
+                "meta": null,
+                "block": false,
+                "hidden": false
+            },
+            {
+                "type": "text",
+                "tag": "",
+                "attrs": null,
+                "map": null,
+                "nesting": 0,
+                "level": 1,
+                "children": null,
+                "content": ", and it is visible",
+                "markup": "",
+                "info": "",
+                "meta": null,
+                "block": false,
+                "hidden": false
+            },
+            {
+                "type": "inline_block_if_close",
+                "tag": "span",
+                "attrs": null,
+                "map": null,
+                "nesting": -1,
+                "level": 0,
+                "children": null,
+                "content": "{{/if}}",
+                "markup": "",
+                "info": "",
+                "meta": null,
+                "block": false,
+                "hidden": false
+            },
+            {
+                "type": "text",
+                "tag": "",
+                "attrs": null,
+                "map": null,
+                "nesting": 0,
+                "level": 0,
+                "children": null,
+                "content": ".",
+                "markup": "",
+                "info": "",
+                "meta": null,
+                "block": false,
+                "hidden": false
+            }
+        ],
+        "content": "The point is at ({{x}}, {{y}}) with a weight of {{w as \"0.00\"}}{{#if v}}, and it is visible{{/if}}.",
+        "markup": "",
+        "info": "",
+        "meta": null,
+        "block": true,
+        "hidden": false
+    },
+    {
+        "type": "paragraph_close",
+        "tag": "p",
+        "attrs": null,
+        "map": null,
+        "nesting": -1,
+        "level": 0,
+        "children": null,
+        "content": "",
+        "markup": "",
+        "info": "",
+        "meta": null,
+        "block": true,
+        "hidden": false
+    }
+]
