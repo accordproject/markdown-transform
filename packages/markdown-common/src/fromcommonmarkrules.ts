@@ -71,7 +71,10 @@ rules.Softbreak = (visitor, thing, children, parameters, resultString, resultSeq
     resultSeq(parameters, result);
 };
 rules.Text = (visitor, thing, children, parameters, resultString, resultSeq) => {
-    const next = getText(thing, 'text', CommonMarkUtils.escapeText);
+    const next = CommonMarkUtils.escapeText(getText(thing, 'text'), {
+        lineStart: CommonMarkUtils.atLineStart(parameters),
+        plainText: !!(visitor.options && visitor.options.plainText),
+    });
     const result = [resultString(next)];
     resultSeq(parameters, result);
 };

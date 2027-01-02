@@ -94,30 +94,42 @@ function extractSpecTests(testfile: string): SpecExample[] {
  * Get the name and contents of all markdown snippets
  * used in a commonmark spec file
  */
-function getMarkdownSpecFiles(): [string, string][] {
-    const result: [string, string][] = [];
+function getMarkdownSpecFiles(): [string, string, number][] {
+    const result: [string, string, number][] = [];
     const specExamples = extractSpecTests(__dirname + '/../test/data/spec.txt');
     specExamples.forEach(function (example) {
-        result.push([`${example.section}-${example.number}`, example.markdown]);
+        result.push([`${example.section}-${example.number}`, example.markdown, example.number]);
     });
 
     return result;
 }
 
+/**
+ * Spec examples that don't roundtrip yet (Markdown -> AST -> Markdown gives a
+ * different AST), grouped by cause. See issue #2.
+ */
+const KNOWN_ROUNDTRIP_FAILURES = new Set([
+    31, 46, 270, // headings and thematic breaks inside other blocks
+    79, 241, 266, 267, 271, 272, // list markers, start numbers and indentation
+    143, 209, 210, 212, 222, // block quotes
+    116, 120, 152, 153, // code blocks and indented HTML blocks
+    169, 187, 483, 484, 489, 494, 495, 496, 563, // link destinations and definitions
+    171, 502, 505, // link titles
+    303, 329, 330, 331, 339, // code spans
+    311, 325, 326, // entity references
+    460, 462, // nested emphasis
+    589, // escaped ! before a link
+]);
+
 describe('markdown-spec', () => {
-    getMarkdownSpecFiles().forEach(([file, markdownText]) => {
+    getMarkdownSpecFiles().forEach(([file, markdownText, number]) => {
         it(`converts ${file} to concerto JSON`, () => {
             const json = commonMark.fromMarkdown(markdownText);
             expect(json).toMatchSnapshot();
         });
 
-        // NOTE:
-        // This test is skipped because some CommonMark spec examples
-        // do not roundtrip cleanly (Markdown -> AST -> Markdown).
-        // Initial investigation shows differences in whitespace
-        // and normalization, not semantic content.
-        // See issue #2 for tracking.
-        it.skip(`roundtrips ${file} (known normalization differences)`, () => {
+        const roundtrip = KNOWN_ROUNDTRIP_FAILURES.has(number) ? it.skip : it;
+        roundtrip(`roundtrips ${file}`, () => {
             expect(markdownText).toMarkdownRoundtrip();
         });
     });

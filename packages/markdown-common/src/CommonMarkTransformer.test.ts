@@ -15,6 +15,7 @@
 import * as fs from 'fs';
 import { diff } from 'jest-diff';
 import { CommonMarkTransformer } from './CommonMarkTransformer';
+import * as CommonMarkModel from './externalModels/CommonMarkModel';
 
 let commonMark: CommonMarkTransformer;
 
@@ -88,9 +89,65 @@ describe('to plain text', () => {
         it(file, () => {
             const json = commonMark.fromMarkdown(markdownText);
             const unformat = commonMark.removeFormatting(json);
-            const md = commonMark.toMarkdown(unformat);
+            const md = commonMark.toMarkdown(unformat, { plainText: true });
             expect(md).toMatchSnapshot();
         });
+    });
+});
+
+describe('escaping text', () => {
+    const TEXT = `${CommonMarkModel.NAMESPACE}.Text`;
+    const toMarkdown = (markdownText: string) => commonMark.toMarkdown(commonMark.fromMarkdown(markdownText));
+    // the Text nodes of the first block, after a roundtrip
+    const textsAfterRoundtrip = (markdownText: string) => commonMark.fromMarkdown(toMarkdown(markdownText))
+        .nodes[0].nodes.filter((node: any) => node.$class === TEXT).map((node: any) => node.text);
+
+    it.each([
+        ['brackets', '\\[not a link\\](/foo)', '[not a link](/foo)'],
+        ['a tag opener at the start of a line', '\\<div class="note"> stays text', '<div class="note"> stays text'],
+        ['a backslash before emphasis', '\\\\*emphasis*', '\\'],
+        ['a setext underline', 'Foo\n\\---', '---'],
+        ['a single equals sign', 'Foo\n\\=', '='],
+        ['a dash after a hard line break', 'Foo\\\n\\-', '-'],
+    ])('keeps %s as text', (_name, markdownText, text) => {
+        expect(markdownText).toMarkdownRoundtrip();
+        expect(textsAfterRoundtrip(markdownText)).toContain(text);
+    });
+
+    it('keeps a setext underline as text in a block quote and a heading', () => {
+        expect('> Foo\n> \\---').toMarkdownRoundtrip();
+        expect(toMarkdown('> Foo\n> \\---')).toBe('> Foo\n> \\---');
+        expect('# \\---').toMarkdownRoundtrip();
+    });
+
+    it('leaves a dash alone when it does not start a line', () => {
+        expect(toMarkdown('**A**-**B** and *x*=*y*')).toBe('**A**-**B** and *x*=*y*');
+        const json = {
+            $class: `${CommonMarkModel.NAMESPACE}.Document`,
+            xmlns: 'http://commonmark.org/xml/1.0',
+            nodes: [{
+                $class: `${CommonMarkModel.NAMESPACE}.Paragraph`,
+                nodes: [{ $class: TEXT, text: '2026' }, { $class: TEXT, text: '-' }, { $class: TEXT, text: '2027' }],
+            }],
+        };
+        expect(commonMark.toMarkdown(json)).toBe('2026-2027');
+    });
+
+    it('adds no new escapes to plain text', () => {
+        const toPlainText = (markdownText: string) =>
+            commonMark.toMarkdown(commonMark.removeFormatting(commonMark.fromMarkdown(markdownText)), { plainText: true });
+        expect(toPlainText('Signed by \\[Party A\\] in C:\\\\docs')).toBe('Signed by [Party A] in C:\\docs');
+        expect(toPlainText('Foo\n\\---\n\n**A**-**B**')).toBe('Foo\n---\n\nA-B');
+    });
+
+    it('leaves < alone when it cannot start a tag', () => {
+        expect(toMarkdown('a < b and [1, 2]')).toBe('a < b and \\[1, 2\\]');
+    });
+
+    it('reads escaped brackets in image alt text', () => {
+        const json = commonMark.fromMarkdown('![a \\[b\\]](x)');
+        expect(json.nodes[0].nodes[0].nodes).toEqual([{ $class: TEXT, text: 'a [b]' }]);
+        expect('![a \\[b\\]](x)').toMarkdownRoundtrip();
     });
 });
 

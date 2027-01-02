@@ -128,7 +128,7 @@ export class CiceroMarkTransformer {
      */
     toMarkdown(input: any, options?: any): string {
         const commonMarkDom = this.toCommonMark(input, options);
-        return this.commonMark.toMarkdown(commonMarkDom);
+        return this.commonMark.toMarkdown(commonMarkDom, { plainText: !!(options && options.removeFormatting) });
     }
 
     /**

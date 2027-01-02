@@ -36,9 +36,11 @@ export class CommonMarkTransformer {
 
     /**
      * Converts a CommonMark DOM to a markdown string
+     *
+     * Use plainText when printing text with formatting removed.
      */
-    toMarkdown(input: any): string {
-        const visitor = new ToMarkdownVisitor();
+    toMarkdown(input: any, options?: { plainText?: boolean }): string {
+        const visitor = new ToMarkdownVisitor(options);
         return visitor.toMarkdown(this.serializer.fromJSON(input));
     }
 
