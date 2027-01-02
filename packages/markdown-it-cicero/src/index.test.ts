@@ -24,7 +24,7 @@ const tests = [
     'nestedclause1', 'nestedclause2',
     'notclause1', 'notclause2', 'notclause3', 'notclause4',
     'autoclose1', 'autoclose2', 'autoclose3',
-    'all', 'none',
+    'formula', 'all', 'none',
 ];
 
 const dataDir = path.join(__dirname, '..', 'test', 'data');

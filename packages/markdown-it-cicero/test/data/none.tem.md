@@ -1,6 +1,6 @@
 # Title
 
-Paragraph with a "seller" and more text and, this is conditional, with some **marker** {{% % 1+1 = 3 %}}.
+Paragraph with a "seller" and more text and, this is conditional, with some **marker** {{% 1+1 = 3 %}.
 
 {#clause payment}}
 BLABLABLABLA
