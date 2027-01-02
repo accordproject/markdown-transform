@@ -103,6 +103,19 @@ describe('#TemplateMarkTransformer', () => {
         });
     });
 
+    describe('#toMarkdownTemplate', () => {
+        it.each([
+            ['a formula', 'Hello {{% return name.toUpperCase() %}}.'],
+            ['a formula inside a conditional block', '{{#if isActive}}Hello {{% return name.toUpperCase() %}}.{{/if}}'],
+        ])('should keep the code of %s', (_, content) => {
+            const transformer = new TemplateMarkTransformer();
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(SCOPE_MODEL);
+            const templateMark = transformer.fromMarkdownTemplate({ content }, modelManager, 'clause');
+            expect(transformer.toMarkdownTemplate(templateMark)).toBe(content);
+        });
+    });
+
     describe('#variables inside conditional and optional blocks', () => {
         const parse = (content: string) => {
             const transformer = new TemplateMarkTransformer();
