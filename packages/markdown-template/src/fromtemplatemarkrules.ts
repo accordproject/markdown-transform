@@ -33,7 +33,8 @@ rules.FormulaDefinition = (visitor: any, thing: any, children: any, parameters: 
     resultSeq(parameters, result);
 };
 rules.ConditionalDefinition = (visitor: any, thing: any, children: any, parameters: any, resultString: any, resultSeq: any) => {
-    const next1 = `{{#if ${thing.name}}}`;
+    const condAttr = thing.condition && thing.condition.contents ? ` condition="${thing.condition.contents}"` : '';
+    const next1 = `{{#if ${thing.name}${condAttr}}}`;
     const whenTrue = visitor.visitChildren(visitor, thing, parameters, 'whenTrue');
     const whenFalse = visitor.visitChildren(visitor, thing, parameters, 'whenFalse');
     const next2 = '{{/if}}';
@@ -91,7 +92,8 @@ rules.ListBlockDefinition = (visitor: any, thing: any, children: any, parameters
 rules.ClauseDefinition = (visitor: any, thing: any, children: any, parameters: any, resultString: any, resultSeq: any) => {
     const next1 = CommonMarkUtils.mkPrefix(parameters, 2);
     const srcAttr = thing.src ? ' src="' + thing.src + '"' : '';
-    const next2 = `{{#clause ${thing.name}${srcAttr}}}\n`;
+    const condAttr = thing.condition && thing.condition.contents ? ` condition="${thing.condition.contents}"` : '';
+    const next2 = `{{#clause ${thing.name}${srcAttr}${condAttr}}}\n`;
     const next3 = '\n{{/clause}}';
     const result = [resultString(next1), resultString(next2), children, resultString(next3)];
     resultSeq(parameters, result);

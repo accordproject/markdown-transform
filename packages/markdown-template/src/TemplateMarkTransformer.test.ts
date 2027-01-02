@@ -177,4 +177,100 @@ describe('#TemplateMarkTransformer', () => {
             });
         });
     });
+
+    describe('#toMarkdownTemplate condition attribute', () => {
+        const CLAUSE_CONDITION_MODEL = `
+namespace test@1.0.0
+@template
+concept ConditionClause {
+    o Boolean flag
+    o Double price
+}`;
+
+        const CONTRACT_CONDITION_MODEL = `
+namespace test@1.0.0
+concept SubClause {
+    o String x
+}
+@template
+concept ConditionContract {
+    o SubClause sub
+}`;
+
+        it('should preserve condition on ConditionalDefinition with else branch', () => {
+            const transformer = new TemplateMarkTransformer();
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(CLAUSE_CONDITION_MODEL);
+            const input = '{{#if flag condition="price > 100"}}High{{else}}Low{{/if}}';
+            const dom = transformer.fromMarkdownTemplate({ content: input }, modelManager, 'clause');
+            const output = transformer.toMarkdownTemplate(dom);
+            expect(output).toBe(input);
+
+            const reparsed = transformer.fromMarkdownTemplate({ content: output }, modelManager, 'clause');
+            expect(reparsed.nodes[0].nodes[0].nodes[0].condition).toEqual({
+                $class: `${TemplateMarkModel.NAMESPACE}.Code`,
+                type: 'TYPESCRIPT',
+                contents: 'price > 100',
+            });
+        });
+
+        it('should preserve condition on ConditionalDefinition without else branch', () => {
+            const transformer = new TemplateMarkTransformer();
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(CLAUSE_CONDITION_MODEL);
+            const input = '{{#if flag condition="price > 100"}}High{{/if}}';
+            const dom = transformer.fromMarkdownTemplate({ content: input }, modelManager, 'clause');
+            const output = transformer.toMarkdownTemplate(dom);
+            expect(output).toBe(input);
+        });
+
+        it('should omit condition on ConditionalDefinition when absent or empty', () => {
+            const transformer = new TemplateMarkTransformer();
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(CLAUSE_CONDITION_MODEL);
+            const input = '{{#if flag}}High{{else}}Low{{/if}}';
+            const dom = transformer.fromMarkdownTemplate({ content: input }, modelManager, 'clause');
+            expect(transformer.toMarkdownTemplate(dom)).toBe(input);
+
+            dom.nodes[0].nodes[0].nodes[0].condition = {
+                $class: `${TemplateMarkModel.NAMESPACE}.Code`,
+                type: 'TYPESCRIPT',
+                contents: '',
+            };
+            expect(transformer.toMarkdownTemplate(dom)).toBe(input);
+        });
+
+        it('should preserve condition on ClauseDefinition', () => {
+            const transformer = new TemplateMarkTransformer();
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(CONTRACT_CONDITION_MODEL);
+            const input = '{{#clause sub condition="true"}}\n{{x}}\n{{/clause}}';
+            const dom = transformer.fromMarkdownTemplate({ content: input }, modelManager, 'contract');
+            const output = transformer.toMarkdownTemplate(dom);
+            expect(output).toBe(input);
+
+            const reparsed = transformer.fromMarkdownTemplate({ content: output }, modelManager, 'contract');
+            expect(reparsed.nodes[0].nodes[0].condition).toEqual({
+                $class: `${TemplateMarkModel.NAMESPACE}.Code`,
+                type: 'TYPESCRIPT',
+                contents: 'true',
+            });
+        });
+
+        it('should omit condition on ClauseDefinition when absent or empty', () => {
+            const transformer = new TemplateMarkTransformer();
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(CONTRACT_CONDITION_MODEL);
+            const input = '{{#clause sub}}\n{{x}}\n{{/clause}}';
+            const dom = transformer.fromMarkdownTemplate({ content: input }, modelManager, 'contract');
+            expect(transformer.toMarkdownTemplate(dom)).toBe(input);
+
+            dom.nodes[0].nodes[0].condition = {
+                $class: `${TemplateMarkModel.NAMESPACE}.Code`,
+                type: 'TYPESCRIPT',
+                contents: '',
+            };
+            expect(transformer.toMarkdownTemplate(dom)).toBe(input);
+        });
+    });
 });
