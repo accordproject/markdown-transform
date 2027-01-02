@@ -22,6 +22,7 @@ import {
     FORMULA_RE,
     getBlockAttributes,
 } from './template_re';
+import { setInlineOffsets } from './template_position';
 
 export function template_inline(state: any, silent: boolean): boolean {
     if (!state.templates) {
@@ -63,6 +64,7 @@ export function template_inline(state: any, silent: boolean): boolean {
         token = state.push('inline_block_' + block + '_open', 'span', 1);
         token.content = match[0];
         token.attrs = attrs;
+        setInlineOffsets(token, pos, pos + match[0].length);
 
         state.pos += match[0].length;
 
@@ -96,6 +98,7 @@ export function template_inline(state: any, silent: boolean): boolean {
             token = state.push('formula', 'formula', 0);
             token.content = match[1];
             token.attrs = [];
+            setInlineOffsets(token, pos, pos + match[0].length);
         }
         state.pos += match[0].length;
 
@@ -125,6 +128,7 @@ export function template_inline(state: any, silent: boolean): boolean {
                     token.attrs.push(['format', format]);
                 }
             }
+            setInlineOffsets(token, pos, pos + content.length);
         }
         state.pos += content.length;
         return true;

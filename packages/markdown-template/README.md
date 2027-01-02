@@ -54,6 +54,21 @@ In CommonJS:
 const { TemplateMarkTransformer } = require('@accordproject/markdown-template');
 ```
 
+### Errors
+
+If the template does not match the model, for example because it uses a property that the model does not have, `fromMarkdownTemplate` throws a `TemplateException`. `getFileLocation()` returns the position of the tag in the template, with lines and columns that start at 1:
+
+```ts
+try {
+    transformer.fromMarkdownTemplate({ content: 'Hello {{nme}}.' }, modelManager, 'clause');
+} catch (error) {
+    error.getShortMessage(); // 'Unknown property: nme'
+    error.getFileLocation(); // { start: { line: 1, column: 7 }, end: { line: 1, column: 14 } }
+}
+```
+
+The line and column are `-1` for a TemplateMark DOM that was not parsed from a template, such as one loaded from JSON.
+
 ## What this package exports
 
 - `TemplateMarkTransformer` — markdown_template ↔ TemplateMark DOM

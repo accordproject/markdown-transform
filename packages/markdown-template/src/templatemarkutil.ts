@@ -31,6 +31,7 @@ import { FormulaVisitor } from './FormulaVisitor';
 import MarkdownIt from 'markdown-it';
 import MarkdownItTemplate from '@accordproject/markdown-it-template';
 import templaterules from './templaterules';
+import { copyPositions } from './position';
 
 export interface TemplateMarkManager {
     modelManager: ModelManager;
@@ -87,6 +88,7 @@ function findElementModel(introspector: Introspector, elementType: string): any 
  */
 function templateMarkTypingGen(template: any, introspector: Introspector, model: any, templateKind: string, options?: any): any {
     const input = templateMarkManager.serializer.fromJSON(template, options);
+    copyPositions(template, input);
 
     const parameters = {
         templateMarkModelManager: templateMarkManager.modelManager,
@@ -148,6 +150,7 @@ function tokensToUntypedTemplateMarkGen(tokenStream: any[]): any[] {
     const fromMarkdownIt = new FromMarkdownIt(templaterules);
     const partialTemplate = fromMarkdownIt.toCommonMark(tokenStream);
     const result = templateMarkManager.serializer.toJSON(templateMarkManager.serializer.fromJSON(partialTemplate));
+    copyPositions(partialTemplate, result);
     return result.nodes;
 }
 
