@@ -16,6 +16,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { TransformEngine } from './transformEngine';
 import builtinTransformationGraph from './builtinTransforms';
+import { builtinEngine } from './transform';
 
 function normalizeNLs(input: string): string {
     return input.replace(/\r/gm, '');
@@ -100,6 +101,16 @@ describe('#transformationEngine', () => {
         it('should throw when creating a transform for a target that does not exist', () => {
             const engine = new TransformEngine(builtinTransformationGraph);
             expect(() => engine.registerTransformation('plaintext', 'foo', () => true)).toThrow('Unknown format: foo');
+        });
+
+        it('should not mutate builtinTransformationGraph or leak extensions to other engines', () => {
+            const engine1 = new TransformEngine(builtinTransformationGraph);
+            engine1.registerExtension(wordcount);
+
+            const engine2 = new TransformEngine(builtinTransformationGraph);
+            expect(builtinTransformationGraph.plaintext.wordcount).toBeUndefined();
+            expect(engine2.getAllTargetFormats('plaintext')).not.toContain('wordcount');
+            expect(builtinEngine.getAllTargetFormats('plaintext')).not.toContain('wordcount');
         });
     });
 });

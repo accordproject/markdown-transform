@@ -13,8 +13,11 @@
  */
 
 import { ModelManager } from '@accordproject/concerto-core';
-import { TemplateMarkModel } from '@accordproject/markdown-common';
+import { FromMarkdownIt, TemplateMarkModel, fromcommonmarkrules } from '@accordproject/markdown-common';
+import { CiceroMarkTransformer } from '@accordproject/markdown-cicero';
 import { TemplateMarkTransformer } from './TemplateMarkTransformer';
+import { ToMarkdownTemplateVisitor } from './ToMarkdownTemplateVisitor';
+import templaterules from './templaterules';
 
 const MODEL = `
 namespace test@1.0.0
@@ -175,6 +178,28 @@ describe('#TemplateMarkTransformer', () => {
                 this: 'String',
                 name: 'String',
             });
+        });
+    });
+
+    describe('#rule isolation', () => {
+        it('should not mutate shared fromcommonmarkrules in ToMarkdownTemplateVisitor', () => {
+            const visitor = new ToMarkdownTemplateVisitor();
+            expect(visitor.rules).not.toBe(fromcommonmarkrules);
+            expect(fromcommonmarkrules.VariableDefinition).toBeUndefined();
+            expect(fromcommonmarkrules.ClauseDefinition).toBeUndefined();
+        });
+
+        it('should not let CiceroMarkTransformer overwrite an existing template FromMarkdownIt instance', () => {
+            const templateTransformer = new TemplateMarkTransformer();
+            const templateParser = new FromMarkdownIt(templaterules);
+            const ciceroTransformer = new CiceroMarkTransformer();
+
+            ciceroTransformer.fromMarkdownCicero('Hello {{% 1 + 1 %}}');
+
+            const tokens = templateTransformer.toTokens({ content: 'Hello {{% 1 + 1 %}}' });
+            const dom = templateParser.toCommonMark(tokens);
+            const formulaNode = dom.nodes[0].nodes.find((n: any) => n.$class.endsWith('FormulaDefinition') || n.$class.endsWith('Formula'));
+            expect(formulaNode.$class).toBe(`${TemplateMarkModel.NAMESPACE}.FormulaDefinition`);
         });
     });
 });

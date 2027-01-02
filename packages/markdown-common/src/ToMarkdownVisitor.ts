@@ -35,7 +35,7 @@ export class ToMarkdownVisitor extends FromCommonMarkVisitor {
             });
         };
         const setFirst = (thingType: string) => thingType === 'Item';
-        const rules = fromcommonmarkrules;
+        const rules = { ...fromcommonmarkrules };
         super({}, resultString, resultSeq, rules, setFirst);
     }
 

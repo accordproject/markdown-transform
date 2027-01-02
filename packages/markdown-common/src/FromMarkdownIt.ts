@@ -28,11 +28,10 @@ export class FromMarkdownIt {
      * Construct the transformer
      */
     constructor(rules?: { inlines?: any; blocks?: any }) {
-        this.rules = defaultRules;
-        if (rules) {
-            this.rules.inlines = Object.assign(this.rules.inlines, rules.inlines);
-            this.rules.blocks = Object.assign(this.rules.blocks, rules.blocks);
-        }
+        this.rules = {
+            inlines: { ...defaultRules.inlines, ...rules?.inlines },
+            blocks: { ...defaultRules.blocks, ...rules?.blocks },
+        };
     }
 
     /**
