@@ -159,10 +159,10 @@ export function mkTableHeading(col: number): string {
  */
 export function escapeText(input: string): string {
     return input.replace(/[*`&>]/g, '\\$&')
-        .replace(/^(#+) /g, '\\$1 ')
-        .replace(/^(\d+)\. /g, '$1\\. ')
-        .replace(/^- /g, '\\- ')
-        .replace(/^_/g, '\\_');
+        .replace(/^(#+) /gm, '\\$1 ')
+        .replace(/^(\d+)\. /gm, '$1\\. ')
+        .replace(/^- /gm, '\\- ')
+        .replace(/^_/gm, '\\_');
 }
 
 /**
