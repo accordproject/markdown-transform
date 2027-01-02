@@ -14,7 +14,10 @@
 
 import * as fs from 'fs';
 import { diff } from 'jest-diff';
+import { FromMarkdownIt, fromcommonmarkrules } from '@accordproject/markdown-common';
 import { CiceroMarkTransformer } from './CiceroMarkTransformer';
+import { ToMarkdownCiceroVisitor } from './ToMarkdownCiceroVisitor';
+import cicerorules from './cicerorules';
 
 let ciceroMarkTransformer: CiceroMarkTransformer;
 
@@ -125,5 +128,22 @@ describe('acceptance', () => {
         const clauseText = ciceroMarkTransformer.getClauseText(json.nodes[2]);
         expect(clauseText).toMatchSnapshot();
         expect((() => ciceroMarkTransformer.getClauseText(json.nodes[1]))).toThrow('Cannot apply getClauseText to non-clause node');
+    });
+});
+
+describe('rule isolation', () => {
+    it('should not mutate shared fromcommonmarkrules in ToMarkdownCiceroVisitor', () => {
+        const visitor = new ToMarkdownCiceroVisitor();
+        expect(visitor.rules).not.toBe(fromcommonmarkrules);
+        expect(fromcommonmarkrules.Clause).toBeUndefined();
+        expect(fromcommonmarkrules.Variable).toBeUndefined();
+    });
+
+    it('should not leak cicerorules into plain FromMarkdownIt instances', () => {
+        const cicero = new FromMarkdownIt(cicerorules);
+        const common = new FromMarkdownIt();
+        expect(cicero.rules.inlines.formula).toBeDefined();
+        expect(common.rules.inlines.formula).toBeUndefined();
+        expect(common.rules.blocks.block_clause_open).toBeUndefined();
     });
 });

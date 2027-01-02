@@ -47,7 +47,10 @@ export class TransformEngine {
     rawGraph: Record<string, Record<string, number>>;
 
     constructor(transformationGraph: TransformationGraph) {
-        const { ...graph } = transformationGraph;
+        const graph: TransformationGraph = {};
+        for (const key of Object.keys(transformationGraph)) {
+            graph[key] = { ...transformationGraph[key] };
+        }
         this.transformationGraph = graph;
         this.rawGraph = {};
         this.refreshRawGraph();

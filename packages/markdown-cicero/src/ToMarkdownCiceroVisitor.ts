@@ -27,8 +27,7 @@ export class ToMarkdownCiceroVisitor extends FromCommonMarkVisitor {
             });
         };
         const setFirst = (thingType: string) => thingType === 'Item' || thingType === 'Clause';
-        const rules = fromcommonmarkrules;
-        Object.assign(rules, fromciceromarkrules);
+        const rules = { ...fromcommonmarkrules, ...fromciceromarkrules };
         super(options, resultString, resultSeq, rules, setFirst);
     }
 

@@ -38,8 +38,7 @@ export class ToMarkdownTemplateVisitor extends FromCommonMarkVisitor {
             });
         };
         const setFirst = (thingType: string) => thingType === 'Item' || thingType === 'ClauseDefinition' || thingType === 'ListBlockDefinition';
-        const rules = fromcommonmarkrules;
-        Object.assign(rules, fromtemplatemarkrules);
+        const rules = { ...fromcommonmarkrules, ...fromtemplatemarkrules };
         super(options, resultString, resultSeq, rules, setFirst);
     }
 
