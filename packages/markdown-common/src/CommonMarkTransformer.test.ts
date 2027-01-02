@@ -117,3 +117,23 @@ describe('acceptance', () => {
         expect(newMarkdown).toMatchSnapshot();
     });
 });
+
+describe('content of ordered list items with a wide marker', () => {
+    it.each([
+        ['a nested bullet list', '9. Rent\n10. Fees\n    - Late fee\n    - Legal fee'],
+        ['a nested ordered list', '100. Fees\n     1. Late fee\n     2. Legal fee'],
+        ['a second paragraph', '10. Fees\n\n    Due monthly.\n\n11. Notices'],
+        ['a code block', '10. Fees\n\n    ```\n    rent * 0.05\n    ```'],
+        ['a quote', '10. Fees\n\n    > Due monthly.'],
+        ['a paragraph in a nested list', '10. Fees\n    - Late fee\n\n      Due monthly.'],
+        ['a wide marker in a quote', '> 10. Fees\n>     - Late fee'],
+    ])('keeps %s in the item', (_name, markdown) => {
+        const json = commonMark.fromMarkdown(markdown);
+        expect(commonMark.fromMarkdown(commonMark.toMarkdown(json))).toEqual(json);
+    });
+
+    it('indents the content by the width of the marker', () => {
+        const markdown = '9. Rent\n   -  Monthly\n10. Fees\n    -  Late fee\n    -  Legal fee';
+        expect(commonMark.toMarkdown(commonMark.fromMarkdown(markdown))).toBe(markdown);
+    });
+});

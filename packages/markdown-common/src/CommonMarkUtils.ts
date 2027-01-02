@@ -18,6 +18,8 @@ import * as CommonMarkModel from './externalModels/CommonMarkModel';
 export interface BlockStack {
     first: boolean;
     blocks: string[];
+    /** Width of the marker of each enclosing ordered list item, null for other blocks */
+    markerWidths?: (number | null)[];
 }
 
 /**
@@ -27,6 +29,7 @@ export function blocksInit(): BlockStack {
     return {
         first: true,
         blocks: [],
+        markerWidths: [],
     };
 }
 
@@ -40,7 +43,7 @@ export function blocksNextNode(stack: BlockStack): void {
 /**
  * enter block
  */
-export function blocksEnterBlock(stack: BlockStack, blockType: string, setFirst: (b: string) => boolean): BlockStack {
+export function blocksEnterBlock(stack: BlockStack, blockType: string, setFirst: (b: string) => boolean, markerWidth: number | null = null): BlockStack {
     const newStack: BlockStack = { first: false, blocks: [] };
     if (setFirst(blockType)) {
         newStack.first = true;
@@ -49,6 +52,7 @@ export function blocksEnterBlock(stack: BlockStack, blockType: string, setFirst:
     }
     newStack.blocks = stack.blocks.slice();
     newStack.blocks.push(blockType);
+    newStack.markerWidths = [...(stack.markerWidths ?? []), markerWidth];
     return newStack;
 }
 
@@ -69,12 +73,15 @@ export function prefixInLine(blocks: string[]): string {
 
 /**
  * Create a new line
+ *
+ * The content of a list item is indented by the width of its marker, which is
+ * 3 for `-  ` and `1. ` but 4 or more from item 10 on.
  */
-export function newLine(blocks: string[]): string {
+export function newLine(blocks: string[], markerWidths: (number | null)[] = []): string {
     let prefix = '';
     for (let i = blocks.length - 1; i >= 0; i--) {
         if (blocks[i] === 'Item' || blocks[i] === 'ListBlockDefinition') {
-            prefix = '   ' + prefix;
+            prefix = ' '.repeat(markerWidths[i] ?? 3) + prefix;
         } else if (blocks[i] === 'BlockQuote') {
             prefix = '> ' + prefix;
         }
@@ -98,7 +105,10 @@ export function nextNode(parameters: any): void {
 export function mkParameters(ast: any, parametersOut: any, init: any, setFirst: (b: string) => boolean): any {
     const parameters = Object.assign({}, parametersOut);
     parameters.result = init;
-    parameters.stack = blocksEnterBlock(parametersOut.stack, ast.getType(), setFirst);
+    const markerWidth = ast.getType() === 'Item' && parametersOut.type === 'ordered'
+        ? `${parametersOut.index}. `.length
+        : null;
+    parameters.stack = blocksEnterBlock(parametersOut.stack, ast.getType(), setFirst, markerWidth);
     if (ast.getType() === 'List') {
         parameters.indexInit = ast.start ? parseInt(ast.start) : 1;
         parameters.index = parameters.indexInit;
@@ -116,7 +126,7 @@ export function mkPrefix(parameters: any, nb: number): string {
     if (stack.first) {
         return prefixInLine(stack.blocks);
     } else {
-        const nl = newLine(stack.blocks);
+        const nl = newLine(stack.blocks, stack.markerWidths);
         return nl.repeat(nb);
     }
 }
@@ -126,7 +136,7 @@ export function mkPrefix(parameters: any, nb: number): string {
  */
 export function mkNewLine(parameters: any): string {
     const stack: BlockStack = parameters.stack;
-    return newLine(stack.blocks);
+    return newLine(stack.blocks, stack.markerWidths);
 }
 
 /**
