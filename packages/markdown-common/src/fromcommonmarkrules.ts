@@ -146,7 +146,8 @@ rules.Document = (visitor, thing, children, parameters, resultString, resultSeq)
 };
 
 rules.Table = (visitor, thing, children, parameters, resultString, resultSeq) => {
-    const result = [children];
+    const next1 = CommonMarkUtils.mkPrefix(parameters, 2);
+    const result = [resultString(next1), children];
     resultSeq(parameters, result);
 };
 

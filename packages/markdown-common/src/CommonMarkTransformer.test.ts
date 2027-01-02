@@ -117,3 +117,26 @@ describe('acceptance', () => {
         expect(newMarkdown).toMatchSnapshot();
     });
 });
+
+describe('tables next to other blocks', () => {
+    const table = '| Item | Price |\n| --- | --- |\n| Rent | 900 |';
+
+    it.each([
+        ['after a paragraph', `Fees:\n\n${table}`],
+        ['after a heading', `### Fees\n\n${table}`],
+        ['after another table', `${table}\n\n${table}`],
+        ['between paragraphs', `Fees:\n\n${table}\n\nDue monthly.`],
+        ['in a block quote', '> | Item |\n> | --- |\n> | Rent |'],
+        ['in a block quote after a paragraph', '> Fees:\n>\n> | Item |\n> | --- |\n> | Rent |'],
+        ['in a list item after a paragraph', '- Fees:\n\n  | Item |\n  | --- |\n  | Rent |\n\n- Term'],
+    ])('keeps a table %s', (_name, markdown) => {
+        const dom = commonMark.fromMarkdown(markdown);
+        expect(JSON.stringify(dom)).toContain('.Table"');
+        expect(commonMark.fromMarkdown(commonMark.toMarkdown(dom))).toEqual(dom);
+    });
+
+    it('starts the table on its own line', () => {
+        const markdown = commonMark.toMarkdown(commonMark.fromMarkdown(`Fees:\n\n${table}`));
+        expect(markdown).toBe('Fees:\n\n| Item | Price |\n|---------|---------|\n| Rent | 900 |');
+    });
+});
