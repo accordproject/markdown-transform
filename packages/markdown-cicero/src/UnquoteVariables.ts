@@ -22,6 +22,7 @@ function mapObject(obj: any, stack: Stack): void {
         case `${CiceroMarkModel.NAMESPACE}.Formula`:
         case `${CiceroMarkModel.NAMESPACE}.Variable`:
         case `${CiceroMarkModel.NAMESPACE}.FormattedVariable`:
+        case `${CiceroMarkModel.NAMESPACE}.EnumVariable`:
             stack.append({
                 $class: `${CommonMarkModel.NAMESPACE}.Text`,
                 text: obj.value.replace(/^"/, '').replace(/"$/, ''),

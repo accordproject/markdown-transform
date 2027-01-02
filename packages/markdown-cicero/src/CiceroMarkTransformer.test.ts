@@ -15,6 +15,7 @@
 import * as fs from 'fs';
 import { diff } from 'jest-diff';
 import { CiceroMarkTransformer } from './CiceroMarkTransformer';
+import { CommonMarkModel, CiceroMarkModel } from '@accordproject/markdown-common';
 
 let ciceroMarkTransformer: CiceroMarkTransformer;
 
@@ -125,5 +126,25 @@ describe('acceptance', () => {
         const clauseText = ciceroMarkTransformer.getClauseText(json.nodes[2]);
         expect(clauseText).toMatchSnapshot();
         expect((() => ciceroMarkTransformer.getClauseText(json.nodes[1]))).toThrow('Cannot apply getClauseText to non-clause node');
+    });
+    it('unquotes EnumVariable nodes', () => {
+        const doc = {
+            $class: `${CommonMarkModel.NAMESPACE}.Document`,
+            xmlns: 'http://commonmark.org/xml/1.0',
+            nodes: [{
+                $class: `${CommonMarkModel.NAMESPACE}.Paragraph`,
+                nodes: [{
+                    $class: `${CiceroMarkModel.NAMESPACE}.EnumVariable`,
+                    name: 'status',
+                    value: '"ACTIVE"',
+                    enumValues: ['ACTIVE', 'INACTIVE'],
+                }],
+            }],
+        };
+        const result = ciceroMarkTransformer.unquote(doc);
+        expect(result.nodes[0].nodes[0]).toEqual({
+            $class: `${CommonMarkModel.NAMESPACE}.Text`,
+            text: 'ACTIVE',
+        });
     });
 });
